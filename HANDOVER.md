@@ -29,7 +29,7 @@ The Dan Linter is a Claude skill that reviews code the way Dan Bennett does in c
 | `scripts/post_pr_comments.py` | Posts the Block, Warn and Suggest PR comments onto the matching lines of an Azure DevOps pull request (dry run unless `--post`) |
 | `scripts/ensure_gitignore.py` | Adds `.dan-linter/` to a repo's `.gitignore` so reports are never committed |
 | `examples/` | Files that pass every rule: a model, a controller with its AppCode companion, an AppCode class and a Python script |
-| `assets/` | The four "Does Dan approve?" photos, already given their red, amber, pink and green borders |
+| `assets/` | The four "Does Dan approve?" photos, already given their red, amber, pink and green borders, and the Bennett Technology B mark and corner stripes used in the report header |
 
 99 rules in total: 15 GEN, 2 TEST, 15 FE, 12 CS, 5 CTRL, 1 APP, 11 PY, 11 CSS, 11 SEC, 10 PERF and 6 DOC.
 
@@ -84,7 +84,7 @@ The skip list is in two places that must match: "Files to skip" in `SKILL.md`, a
 
 ### Change the report
 
-Everything about the report's look is in `scripts/build_report.py`: the CSS near the top, then the parts in order (contents, summary by file, summary by rule, rules per file, findings by file). Brand colours and the RAG colours are constants at the top. Change the layout there, not in `SKILL.md`. The format of `findings.json` is described in the script's opening comment.
+Everything about the report's look is in `scripts/build_report.py`: the CSS near the top, then the parts in order (contents, summary by file, summary by rule, rules per file, findings by file). The Bennett Technology brand colours and fonts, and the severity colours, are constants at the top. Change the layout there, not in `SKILL.md`. The format of `findings.json` is described in the script's opening comment.
 
 ### Change a photo
 
@@ -131,6 +131,7 @@ The reasons behind the choices most likely to be questioned.
 - **One colour palette, shared everywhere (CSS-07).** Every hardcoded colour is flagged, not just repeated ones, and `check_lines.py` lists them all so none are missed. Tailwind arbitrary colours (`bg-[#1A1A2E]`) count as hardcoded. The palette file feeds the Tailwind config, stylesheets read it through Tailwind's `theme()` function (a CSS file cannot import JavaScript), and fixes must name colours that really exist. `will-change` inline styles are not flagged by CSS-05. An inline style whose colour is a shared palette constant (`style={{ color: BRAND_RED }}`) is a Suggest, not a Warn, because the colour is already shared; literal values stay a Warn.
 - **No rule IDs in PR comments.** Comments are tagged with their tier only, e.g. `[WARN]`.
 - **Security and performance (v1.1).** If AI can review code for performance and security, it should, so the Dan Linter does too. SEC-02 (explicit `[Authorize]` / `[AllowAnonymous]`) is only a Suggest, because the team has not used `[AllowAnonymous]`; the serious part, checking a user may see the record they ask for, is its own Block (SEC-11). Every report shows a PEN Test Readiness indication, worked out from the security findings alone; it is deliberately worded as an indication, not a pass or fail.
+- **Reports use the Bennett Technology brand (December 2026).** Montserrat headings, Segoe UI body text (Arial as the fallback), ink #050505 text, green #00A352 rules under headings, black table headers, the B mark with "Bennett Technology" beside it and the corner stripes on the first page, and "Bennett Technology | Dan Linter" in the footer. Green and orange are only used for rules and shapes, and small orange text uses #C93510, because both fail contrast at body size on white. The severity colours (red, amber, pink, grey) are Dan's own and were kept, as were the photo borders that match them.
 - **Reports go in `.dan-linter/`,** and `ensure_gitignore.py` keeps them out of commits.
 - **Four tiers, not three.** The original Block / Warn / Nit scale was replaced after feedback from the developers using it: Nit became Pref, Suggest was added between Warn and Pref, and 29 rules were re-graded (e.g. GEN-02, GEN-07, CS-06, CS-08 and PY-05 up to Block). Older `findings.json` files that say "nit" are read as "pref".
 

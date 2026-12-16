@@ -45,12 +45,18 @@ import sys
 from collections import Counter, OrderedDict
 from datetime import datetime
 
-BRAND_RED = "#D64028"
+# Bennett Technology brand: ink, muted text, green and orange (for rules and shapes only on white), small orange text,
+# soft panel and dividers. The severity colours below are Dan's own and stay as they are.
+INK, MUTED, GREEN, ORANGE, ORANGE_TEXT = "#050505", "#6B6B66", "#00A352", "#FF4D20", "#C93510"
+PANEL, DIVIDER = "#F2F2F0", "#E2E1DC"
+HEADING_FONT, BODY_FONT = '"Montserrat", Arial, sans-serif', '"Segoe UI", Arial, sans-serif'
+CODE_FONT = 'Consolas, "Courier New", monospace'
 RAG = {"block": "#C00000", "warn": "#ED7D31", "suggest": "#EA97FB", "pref": "#A6A6A6", "green": "#00B050"}
 LEVELS = ("block", "warn", "suggest", "pref")
 LABELS = {"block": "Block", "warn": "Warn", "suggest": "Suggest", "pref": "Pref"}
 ORDER = {level: index for index, level in enumerate(LEVELS)}
-CODE = {"file": "#1F4E79", "lines": "#7030A0", "location": "#00807F", "code": "#C55A11"}
+CODE = {"file": INK, "lines": ORANGE_TEXT, "location": MUTED, "code": INK}
+COMPANY = "Bennett Technology"
 TAGLINE = "Dan Code is Neat Code, and Happy Dan means Happy Life (even if he's no longer here)!"
 VERSION = "1.1"
 FEEDBACK = "danbennett_227@outlook.com"
@@ -66,50 +72,58 @@ APPROVAL = {"green": ("happy_dan", "YES"), "suggest": ("suggest_dan", "MOSTLY"),
 
 CSS = f"""
 @page {{ size: A4; margin: 14mm 12mm 16mm 12mm;
-  @bottom-left {{ content: "Dan Linter v{VERSION}"; font-family: Arial, sans-serif; font-size: 8pt; color: #808080; }}
-  @bottom-right {{ content: "Page " counter(page) " of " counter(pages); font-family: Arial, sans-serif;
-    font-size: 8pt; color: #808080; }} }}
-body {{ font-family: Arial, Helvetica, sans-serif; font-size: 10pt; color: #262626; margin: 24px; }}
+  @bottom-left {{ content: "{COMPANY} | Dan Linter v{VERSION}"; font-family: {BODY_FONT}; font-size: 8pt;
+    color: {MUTED}; }}
+  @bottom-right {{ content: "Page " counter(page) " of " counter(pages); font-family: {BODY_FONT}; font-size: 8pt;
+    color: {MUTED}; }} }}
+* {{ -webkit-print-color-adjust: exact; print-color-adjust: exact; border-radius: 0; box-shadow: none; }}
+body {{ font-family: {BODY_FONT}; font-size: 10pt; color: {INK}; margin: 24px; position: relative; }}
 @media print {{ body {{ margin: 0; }} }}
+.stripes {{ position: absolute; top: -24px; left: -24px; width: 52px; }}
+@media print {{ .stripes {{ top: 0; left: 0; }} }}
+.brand {{ display: flex; align-items: center; gap: 8px; margin: 0 0 18px 44px; }}
+.brand img {{ height: 26px; }}
+.brand span {{ font-family: {HEADING_FONT}; font-weight: bold; font-size: 11pt; }}
 .cols {{ width: 100%; border-collapse: separate; }}
 .cols > tbody > tr > td {{ width: 50%; vertical-align: top; border: none; padding: 0 12px 0 0; }}
 .cols table {{ width: 100%; }}
-.pg {{ color: #808080; font-size: 8.5pt; }}
+.pg {{ color: {MUTED}; font-size: 8.5pt; }}
 .nw {{ white-space: nowrap; }}
 table.rules {{ width: 100%; table-layout: fixed; }}
 table.perfile {{ width: 100%; table-layout: fixed; }}
 table.perfile td {{ font-size: 8.5pt; line-height: 1.6; }}
 .finding.multi {{ page-break-inside: auto; }}
 .finding h4 {{ page-break-after: avoid; }}
-table.rules td, table.rules th {{ font-size: 8.5pt; padding: 2px 6px 2px 0; word-wrap: break-word; }}
+table.rules td, table.rules th {{ font-size: 8.5pt; padding: 3px 6px; word-wrap: break-word; }}
 table.rules .pr {{ padding: 0 4px; }}
-.save {{ color: #00807F; font-weight: bold; }}
-.request {{ color: {BRAND_RED}; text-decoration: underline; font-weight: bold; }}
-.pr {{ background: #F2F2F2; border-left: 3px solid {BRAND_RED}; padding: 1px 6px; font-style: italic; }}
+.save {{ color: {INK}; font-weight: bold; }}
+.request {{ color: {ORANGE_TEXT}; text-decoration: underline; font-weight: bold; }}
+.pr {{ background: {PANEL}; border-left: 3px solid {ORANGE}; padding: 1px 6px; font-style: italic; }}
 .dan {{ float: right; width: 130px; text-align: center; margin: 0 0 8px 16px; }}
 .dan img {{ width: 120px; height: 120px; }}
-.dan p {{ font-size: 9pt; font-weight: bold; margin: 4px 0 0 0; }}
-h1 {{ color: {BRAND_RED}; font-size: 22pt; margin: 0 0 4px 0; }}
-h2 {{ color: {BRAND_RED}; font-size: 14pt; margin: 44px 0 10px 0; padding-bottom: 3px;
-      border-bottom: 2px solid {BRAND_RED}; page-break-after: avoid; }}
+.dan p {{ font-family: {HEADING_FONT}; font-size: 9pt; font-weight: bold; margin: 4px 0 0 0; }}
+h1, h2, h3, h4, .verdict, th {{ font-family: {HEADING_FONT}; }}
+h1 {{ color: {INK}; font-size: 22pt; margin: 0 0 4px 0; }}
+h2 {{ color: {INK}; font-size: 14pt; margin: 44px 0 10px 0; padding-bottom: 4px;
+      border-bottom: 2px solid {GREEN}; page-break-after: avoid; }}
 h3 {{ font-size: 11.5pt; margin: 0 0 2px 0; }}
 h4 {{ font-size: 10pt; margin: 10px 0 4px 0; }}
 a {{ color: inherit; text-decoration: none; }}
 a:hover {{ text-decoration: underline; }}
-code {{ font-family: Consolas, "Courier New", monospace; font-size: 9pt; color: {CODE["code"]}; }}
-.sub {{ color: #595959; font-size: 9pt; margin: 0; }}
+code {{ font-family: {CODE_FONT}; font-size: 9pt; color: {CODE["code"]}; background: {PANEL}; padding: 0 2px; }}
+.sub {{ color: {MUTED}; font-size: 9pt; margin: 0; }}
 .dot {{ font-size: 1.25em; }}
 .verdict {{ font-size: 15pt; font-weight: bold; margin: 14px 0 4px 0; }}
 .counts span {{ margin-right: 18px; }}
-.note {{ background: #F2F2F2; padding: 6px 10px; margin: 8px 0; font-size: 9pt; }}
-.file {{ font-family: Consolas, "Courier New", monospace; color: {CODE["file"]}; }}
-.lines {{ font-family: Consolas, "Courier New", monospace; color: {CODE["lines"]}; }}
-.loc {{ font-family: Consolas, "Courier New", monospace; color: {CODE["location"]}; }}
-.path {{ color: #808080; font-size: 8.5pt; font-family: Consolas, "Courier New", monospace; }}
-.top {{ font-size: 8.5pt; color: #808080; font-weight: normal; margin-left: 10px; }}
+.note {{ background: {PANEL}; border-left: 3px solid {GREEN}; padding: 6px 10px; margin: 8px 0; font-size: 9pt; }}
+.file {{ font-family: {CODE_FONT}; color: {CODE["file"]}; font-weight: bold; }}
+.lines {{ font-family: {CODE_FONT}; color: {CODE["lines"]}; }}
+.loc {{ font-family: {CODE_FONT}; color: {CODE["location"]}; }}
+.path {{ color: {MUTED}; font-size: 8.5pt; font-family: {CODE_FONT}; }}
+.top {{ font-family: {BODY_FONT}; font-size: 8.5pt; color: {MUTED}; font-weight: normal; margin-left: 10px; }}
 table {{ border-collapse: collapse; margin: 4px 0 10px 0; }}
-th {{ text-align: left; border-bottom: 1.5px solid #262626; padding: 3px 10px 3px 0; font-size: 9pt; }}
-td {{ border-bottom: 1px solid #E5E5E5; padding: 3px 10px 3px 0; vertical-align: top; font-size: 9pt; }}
+th {{ text-align: left; background: {INK}; color: #FFFFFF; padding: 4px 10px 4px 6px; font-size: 9pt; }}
+td {{ border-bottom: 1px solid {DIVIDER}; padding: 3px 10px 3px 6px; vertical-align: top; font-size: 9pt; }}
 td.n {{ text-align: right; }}
 thead {{ display: table-header-group; }}
 tr, .finding {{ page-break-inside: avoid; }}
@@ -117,10 +131,9 @@ tr, .finding {{ page-break-inside: avoid; }}
 .finding ul {{ margin: 2px 0 0 0; padding-left: 18px; }}
 .toc ol {{ margin: 4px 0; }}
 .toc li {{ margin: 2px 0; }}
-.filehead {{ page-break-after: avoid; border-top: 1px solid #BFBFBF; margin-top: 22px; padding-top: 12px; }}
-.folder {{ font-family: Consolas, "Courier New", monospace; color: #595959; font-weight: bold; margin: 30px 0 0 0;
-           page-break-after: avoid; }}
-.footer {{ color: #808080; font-size: 8.5pt; margin-top: 28px; border-top: 1px solid #D9D9D9; padding-top: 6px; }}
+.filehead {{ page-break-after: avoid; border-top: 1px solid {DIVIDER}; margin-top: 22px; padding-top: 12px; }}
+.folder {{ font-family: {CODE_FONT}; color: {MUTED}; font-weight: bold; margin: 30px 0 0 0; page-break-after: avoid; }}
+.footer {{ color: {MUTED}; font-size: 8.5pt; margin-top: 28px; border-top: 2px solid {GREEN}; padding-top: 6px; }}
 """
 
 
@@ -199,14 +212,30 @@ def pen_test_box(findings):
             f"a penetration test.</i></p>")
 
 
-def approval(verdict_colour):
-    name, answer = APPROVAL[verdict_colour]
+def asset(name):
+    """An image from the skill's assets folder as a data URI, so the report is a single self-contained file."""
     path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", f"{name}.png")
     if not os.path.exists(path):
         return ""
     with open(path, "rb") as handle:
-        data = base64.b64encode(handle.read()).decode("ascii")
-    return (f"<div class='dan'><img src='data:image/png;base64,{data}' alt='{name}'>"
+        return "data:image/png;base64," + base64.b64encode(handle.read()).decode("ascii")
+
+
+def brand_header():
+    """The Bennett Technology corner stripes and B mark, with the company name beside it."""
+    stripes, mark = asset("bennett_stripes"), asset("bennett_b_mark")
+    stripes_html = f"<img class='stripes' src='{stripes}' alt=''>" if stripes else ""
+    mark_html = f"<img src='{mark}' alt='B'>" if mark else ""
+
+    return f"{stripes_html}<div class='brand'>{mark_html}<span>{COMPANY}</span></div>"
+
+
+def approval(verdict_colour):
+    name, answer = APPROVAL[verdict_colour]
+    image = asset(name)
+    if not image:
+        return ""
+    return (f"<div class='dan'><img src='{image}' alt='{name}'>"
             f"<p>Does Dan approve? <span style='color:{RAG[verdict_colour]}'>{answer}</span></p></div>")
 
 
@@ -263,7 +292,7 @@ def merged_findings(group, names, head_attr=""):
                f"{esc(names.get(rule, first.get('title')))} ({len(group)})")
     group = sorted(group, key=first_line)
     show_size = any(has_size(f) for f in group)
-    widths = [13, 7, 32, 24, 24] if show_size else [14, 0, 34, 26, 26]
+    widths = [13, 10, 29, 24, 24] if show_size else [14, 0, 34, 26, 26]
     titles = ["Lines", "# before vs after", "Description", "PR comment to add", "Fix"]
     cols = "".join(f"<col style='width:{w}%'>" for w in widths if w)
     head = "<tr>" + "".join(f"<th>{t}</th>" for t, w in zip(titles, widths) if w) + "</tr>"
@@ -358,7 +387,7 @@ def build_html(report, markers=False, pages=None):
 
     title = "Dan Linter " + ("audit" if mode == "audit" else "report")
     out = [f"<!DOCTYPE html><html><head><meta charset='utf-8'><title>{title}</title><style>{CSS}</style></head>"
-           f"<body><a id='top'></a>{approval(verdict[0])}<h1>{title}{target('top')[1]}</h1>"
+           f"<body><a id='top'></a>{brand_header()}{approval(verdict[0])}<h1>{title}{target('top')[1]}</h1>"
            f"<p class='sub'><i>{html.escape(TAGLINE)}</i></p>"
            f"<p class='sub'>{html.escape(report.get('repo', ''))} | Scope: {html.escape(report.get('scope', ''))} | "
            f"{datetime.now():%d %B %Y, %H:%M} | {feature_request_link(report)}</p>",
@@ -481,7 +510,7 @@ def build_html(report, markers=False, pages=None):
         attr, mark = target("not-checked")
         out.append(f"<h2 {attr}>Not checked{mark}</h2><ul>"
                    + "".join(f"<li>{esc(entry)}</li>" for entry in report["not_checked"]) + "</ul>")
-    out.append(f"<p class='footer'>Dan Linter v{VERSION} | {html.escape(TAGLINE)}<br>Ideas or feedback? "
+    out.append(f"<p class='footer'>{COMPANY} | Dan Linter v{VERSION} | {html.escape(TAGLINE)}<br>Ideas or feedback? "
                f"{feature_request_link(report)}</p></body></html>")
     return "".join(out), counts, verdict
 
@@ -552,7 +581,7 @@ def stamp_footer(pdf_path):
         overlay = canvas.Canvas(buffer, pagesize=(width, height))
         overlay.setFont("Helvetica", 8)
         overlay.setFillColorRGB(0.5, 0.5, 0.5)
-        overlay.drawString(34, 22, f"Dan Linter v{VERSION}")
+        overlay.drawString(34, 22, f"{COMPANY} | Dan Linter v{VERSION}")
         overlay.drawRightString(width - 34, 22, f"Page {number} of {total}")
         overlay.save()
         page.merge_page(PdfReader(buffer).pages[0])
