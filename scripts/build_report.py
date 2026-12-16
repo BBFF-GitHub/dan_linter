@@ -104,6 +104,7 @@ h1, h2, h3, h4, .verdict, th {{ font-family: {HEADING_FONT}; }}
 h1 {{ color: {INK}; font-size: 22pt; margin: 0 0 4px 0; }}
 h2 {{ color: {INK}; font-size: 14pt; margin: 44px 0 10px 0; padding-bottom: 4px;
       border-bottom: 2px solid {GREEN}; page-break-after: avoid; }}
+h2.new-page {{ page-break-before: always; break-before: page; margin-top: 0; }}
 h3 {{ font-size: 11.5pt; margin: 0 0 2px 0; }}
 h4 {{ font-size: 10pt; margin: 10px 0 4px 0; }}
 a {{ color: inherit; text-decoration: none; }}
@@ -469,7 +470,7 @@ def build_html(report, markers=False, pages=None):
                    f"<th>Files</th></tr></thead><tbody>{''.join(rows)}</tbody></table>")
 
         attr, mark = target("findings")
-        out.append(f"<h2 {attr}>Findings by file{mark}</h2>")
+        out.append(f"<h2 class='new-page' {attr}>Findings by file{mark}</h2>")
         current_folder = None
         for name, items in by_file.items():
             c = file_counts[name]
