@@ -97,7 +97,7 @@ table.rules .pr {{ padding: 0 4px; }}
 .save {{ color: {INK}; font-weight: bold; }}
 .request {{ color: {GREEN}; text-decoration: underline; font-weight: bold; }}
 .pr {{ background: {PANEL}; border-left: 3px solid {ORANGE}; padding: 1px 6px; font-style: italic; }}
-.dan {{ float: right; width: 130px; text-align: center; margin: 0 0 8px 16px; }}
+.dan {{ float: right; width: 130px; text-align: center; margin: 0 0 8px 16px; position: relative; z-index: 1; }}
 .dan img {{ width: 120px; height: 120px; }}
 .dan p {{ font-family: {HEADING_FONT}; font-size: 9pt; font-weight: bold; margin: 4px 0 0 0; }}
 h1, h2, h3, h4, .verdict, th {{ font-family: {HEADING_FONT}; }}
@@ -111,6 +111,7 @@ a:hover {{ text-decoration: underline; }}
 code {{ font-family: {CODE_FONT}; font-size: 9pt; color: {CODE["code"]}; background: {PANEL}; padding: 0 2px; }}
 .sub {{ color: {MUTED}; font-size: 9pt; margin: 0; }}
 .meta {{ margin-top: 12px; }}
+.request-line {{ margin-top: 4px; }}
 .dot {{ font-size: 1.25em; }}
 .verdict {{ font-size: 15pt; font-weight: bold; margin: 14px 0 4px 0; }}
 .counts span {{ margin-right: 18px; }}
@@ -386,10 +387,10 @@ def build_html(report, markers=False, pages=None):
 
     title = "Dan Linter " + ("audit" if mode == "audit" else "report")
     out = [f"<!DOCTYPE html><html><head><meta charset='utf-8'><title>{title}</title><style>{CSS}</style></head>"
-           f"<body><a id='top'></a>{brand_header()}{approval(verdict[0])}<h1>{title}{target('top')[1]}</h1>"
+           f"<body><a id='top'></a>{approval(verdict[0])}{brand_header()}<h1>{title}{target('top')[1]}</h1>"
            f"<p class='sub'><i>{html.escape(TAGLINE)}</i></p>"
            f"<p class='sub meta'>{html.escape(report.get('repo', ''))} | Scope: {html.escape(report.get('scope', ''))} | "
-           f"{datetime.now():%d %B %Y, %H:%M} | {feature_request_link(report)}</p>",
+           f"{datetime.now():%d %B %Y, %H:%M}</p><p class='sub request-line'>{feature_request_link(report)}</p>",
            f"<p class='verdict'>{dot(verdict[0], '1.4em')} {verdict[1]}</p><p class='counts'>"
            + "".join(f"<span>{dot(s)} {counts[s]} {LABELS[s]}</span>" for s in LEVELS)
            + f"<span>{len(by_file)} file{'s' if len(by_file) != 1 else ''} with findings</span></p>"]
