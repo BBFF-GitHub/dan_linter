@@ -5,7 +5,7 @@ description: The Dan Linter, a pre-commit code review for C#/.NET, Angular, Type
 
 # The Dan Linter
 
-*Dan Code is Neat Code, and Happy Dan means Happy Life (even if he's no longer here)!*
+*Dan Code is Neat Code, and Happy Dan means Happy Life!*
 
 Version 1.1 (December 2026). Created and maintained by Dan Bennett. Feature requests: danbennett_227@outlook.com
 

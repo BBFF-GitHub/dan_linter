@@ -1,6 +1,6 @@
 # Dan Linter: handover and maintainer's guide
 
-*Dan Code is Neat Code, and Happy Dan means Happy Life (even if he's no longer here)!*
+*Dan Code is Neat Code, and Happy Dan means Happy Life!*
 
 The Dan Linter is a Claude skill that reviews code the way Dan Bennett does in code reviews. It was built in November 2026 by working through real files and turning his review comments into rules. The rule and example code has since been made generic, with made-up names from a recipe and meal-planning app. This document is for whoever looks after it next. Claude does not need it to lint code; SKILL.md covers that.
 

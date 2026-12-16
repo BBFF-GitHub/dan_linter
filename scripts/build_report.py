@@ -57,7 +57,7 @@ LABELS = {"block": "Block", "warn": "Warn", "suggest": "Suggest", "pref": "Pref"
 ORDER = {level: index for index, level in enumerate(LEVELS)}
 CODE = {"file": INK, "lines": ORANGE_TEXT, "location": MUTED, "code": INK}
 COMPANY = "Bennett Technology"
-TAGLINE = "Dan Code is Neat Code, and Happy Dan means Happy Life (even if he's no longer here)!"
+TAGLINE = "Dan Code is Neat Code, and Happy Dan means Happy Life!"
 VERSION = "1.1"
 FEEDBACK = "danbennett_227@outlook.com"
 TEST_RULES = {"TEST-01", "TEST-02", "FE-05", "CTRL-04", "APP-01"}
@@ -72,8 +72,6 @@ APPROVAL = {"green": ("happy_dan", "YES"), "suggest": ("suggest_dan", "MOSTLY"),
 
 CSS = f"""
 @page {{ size: A4; margin: 14mm 12mm 16mm 12mm;
-  @bottom-left {{ content: "{COMPANY} | Dan Linter v{VERSION}"; font-family: {BODY_FONT}; font-size: 8pt;
-    color: {MUTED}; }}
   @bottom-right {{ content: "Page " counter(page) " of " counter(pages); font-family: {BODY_FONT}; font-size: 8pt;
     color: {MUTED}; }} }}
 * {{ -webkit-print-color-adjust: exact; print-color-adjust: exact; border-radius: 0; box-shadow: none; }}
@@ -97,7 +95,7 @@ table.perfile td {{ font-size: 8.5pt; line-height: 1.6; }}
 table.rules td, table.rules th {{ font-size: 8.5pt; padding: 3px 6px; word-wrap: break-word; }}
 table.rules .pr {{ padding: 0 4px; }}
 .save {{ color: {INK}; font-weight: bold; }}
-.request {{ color: {ORANGE_TEXT}; text-decoration: underline; font-weight: bold; }}
+.request {{ color: {GREEN}; text-decoration: underline; font-weight: bold; }}
 .pr {{ background: {PANEL}; border-left: 3px solid {ORANGE}; padding: 1px 6px; font-style: italic; }}
 .dan {{ float: right; width: 130px; text-align: center; margin: 0 0 8px 16px; }}
 .dan img {{ width: 120px; height: 120px; }}
@@ -112,6 +110,7 @@ a {{ color: inherit; text-decoration: none; }}
 a:hover {{ text-decoration: underline; }}
 code {{ font-family: {CODE_FONT}; font-size: 9pt; color: {CODE["code"]}; background: {PANEL}; padding: 0 2px; }}
 .sub {{ color: {MUTED}; font-size: 9pt; margin: 0; }}
+.meta {{ margin-top: 12px; }}
 .dot {{ font-size: 1.25em; }}
 .verdict {{ font-size: 15pt; font-weight: bold; margin: 14px 0 4px 0; }}
 .counts span {{ margin-right: 18px; }}
@@ -208,7 +207,7 @@ def pen_test_box(findings):
     title, detail = PEN_TEST[level]
     tally = ", ".join(f"{counts[s]} {LABELS[s]}" for s in LEVELS if counts[s]) or "none"
     return (f"<p class='note'><b>PEN Test Readiness:</b> {dot(level)} <b style='color:{RAG[level]}'>{title}</b><br>"
-            f"{detail} Security findings: {tally}. <i>An indication from reviewing the code only; it does not replace "
+            f"{detail}<br>Security findings: {tally}. <i>An indication from reviewing the code only; it does not replace "
             f"a penetration test.</i></p>")
 
 
@@ -389,7 +388,7 @@ def build_html(report, markers=False, pages=None):
     out = [f"<!DOCTYPE html><html><head><meta charset='utf-8'><title>{title}</title><style>{CSS}</style></head>"
            f"<body><a id='top'></a>{brand_header()}{approval(verdict[0])}<h1>{title}{target('top')[1]}</h1>"
            f"<p class='sub'><i>{html.escape(TAGLINE)}</i></p>"
-           f"<p class='sub'>{html.escape(report.get('repo', ''))} | Scope: {html.escape(report.get('scope', ''))} | "
+           f"<p class='sub meta'>{html.escape(report.get('repo', ''))} | Scope: {html.escape(report.get('scope', ''))} | "
            f"{datetime.now():%d %B %Y, %H:%M} | {feature_request_link(report)}</p>",
            f"<p class='verdict'>{dot(verdict[0], '1.4em')} {verdict[1]}</p><p class='counts'>"
            + "".join(f"<span>{dot(s)} {counts[s]} {LABELS[s]}</span>" for s in LEVELS)
@@ -581,7 +580,6 @@ def stamp_footer(pdf_path):
         overlay = canvas.Canvas(buffer, pagesize=(width, height))
         overlay.setFont("Helvetica", 8)
         overlay.setFillColorRGB(0.5, 0.5, 0.5)
-        overlay.drawString(34, 22, f"{COMPANY} | Dan Linter v{VERSION}")
         overlay.drawRightString(width - 34, 22, f"Page {number} of {total}")
         overlay.save()
         page.merge_page(PdfReader(buffer).pages[0])

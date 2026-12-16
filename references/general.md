@@ -1,6 +1,6 @@
 # General rules (all files)
 
-*Dan Code is Neat Code, and Happy Dan means Happy Life (even if he's no longer here)!*
+*Dan Code is Neat Code, and Happy Dan means Happy Life!*
 
 Apply these to every file in the commit, alongside the stack-specific file: `csharp.md` or `frontend.md`.
 

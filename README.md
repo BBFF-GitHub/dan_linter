@@ -1,6 +1,6 @@
 # Dan Linter
 
-*Dan Code is Neat Code, and Happy Dan means Happy Life (even if he's no longer here)!*
+*Dan Code is Neat Code, and Happy Dan means Happy Life!*
 
 A Claude skill that checks code against the practices Dan Bennett looks for in code reviews. It covers C#/.NET,
 Angular, TypeScript, React, Tailwind, CSS / SCSS, Python and Markdown, including security and performance. Findings
