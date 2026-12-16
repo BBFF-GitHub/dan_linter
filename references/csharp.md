@@ -67,7 +67,9 @@ using MealPlanner.Api.Models;
 using MealPlanner.Api.Services;
 ```
 
-Why: a consistent structure makes it obvious at a glance what a file depends on.
+**Why it matters:** A consistent structure shows at a glance what a file depends on, and whether it reaches into other parts of the solution.
+
+**Industry standard:** Microsoft's C# coding conventions put `using` directives at the top with `System` first (`dotnet_sort_system_directives_first`); the labelled groups are a team convention.
 
 ---
 
@@ -158,7 +160,9 @@ Good (2 lines):
 /// that has any. Empty, with no source, when there is none.</summary>
 ```
 
-Why: fewer billable lines, and denser code is quicker to scan once the team is used to it. Comment lines are not billed by SonarCloud, so for comments the reason is readability and consistency.
+**Why it matters:** SonarCloud is licensed per line of code analysed, so needless lines cost money, and denser code is quicker to scan once the team is used to it. Comment lines are not billed, so for comments the reason is readability and consistency.
+
+**Industry standard:** Team convention, driven by SonarCloud's lines-of-code pricing. 120 characters is a widely used limit for C#, and `max_line_length` in `.editorconfig` can enforce it.
 
 ---
 
@@ -183,7 +187,9 @@ Good:
 public record MealPlanEventDto(DateTime Timestamp, EventLevel Level, string Message);
 ```
 
-Why: these show up as tooltips in Visual Studio and Rider for anyone calling the code, and in generated API docs (Swagger), so they explain the code where it is used, not just where it is written.
+**Why it matters:** XML doc comments show up as tooltips in Visual Studio and Rider for anyone calling the code, and in the generated Swagger docs, so they explain the code where it is used, not just where it is written.
+
+**Industry standard:** Microsoft's XML documentation comments guidance; compiler warning `CS1591` (missing XML comment for a publicly visible type or member).
 
 ---
 
@@ -214,6 +220,10 @@ foreach (var term in terms)
 if (recipe is null) return NotFound();
 ```
 
+**Why it matters:** Leaving braces off single statements saves lines, while keeping them on multi-statement bodies avoids the classic bug where only the first statement is conditional.
+
+**Industry standard:** Configurable in .NET with `IDE0011` (`csharp_prefer_braces = when_multiline`). Apple's 2014 "goto fail" security bug is the well-known example of the risk braces prevent.
+
 ---
 
 ## CS-05 Expression-bodied members (Warn)
@@ -233,7 +243,9 @@ Good (1 line):
 public bool HasApiKey() => _apiKey != null;
 ```
 
-Why: same as CS-02, three lines saved every time.
+**Why it matters:** A one-line body written as a block takes four lines; `=>` says the same thing in one.
+
+**Industry standard:** .NET code style rules `IDE0022` (methods) and `IDE0025` (properties).
 
 ---
 
@@ -264,6 +276,10 @@ public class ApiKeyNotValidException(
 { }
 ```
 
+**Why it matters:** Without the inner exception, the logs show only the new, generic error and the real cause (an expired token, a timeout, a network failure) is lost, which turns a quick fix into a long investigation.
+
+**Industry standard:** Microsoft's "Best practices for exceptions" (keep the original as the inner exception); OWASP Top 10:2025 A10 Mishandling of Exceptional Conditions.
+
 ---
 
 ## CS-07 async/await, not ContinueWith (Warn)
@@ -281,6 +297,10 @@ Good:
 async Task<IEnumerable<string>> ICredentialManager.GetAvailableRegionsAsync(CancellationToken ct) =>
     await GetAvailableRegionsAsync(ct);
 ```
+
+**Why it matters:** `ContinueWith` with `.Result` wraps failures in an `AggregateException`, so callers cannot catch the error they expect, and the code is harder to follow than `await`.
+
+**Industry standard:** Microsoft's Task-based Asynchronous Pattern guidance ("async all the way").
 
 ---
 
@@ -314,6 +334,10 @@ catch (FormatException)
 }
 ```
 
+**Why it matters:** A swallowed exception hides a failure: the app carries on in a bad state and nobody knows why. Logging it, or saying why it is safe to ignore, keeps failures visible.
+
+**Industry standard:** SonarQube "Exceptions should not be ignored"; OWASP Top 10:2025 A09 Security Logging & Alerting Failures and A10 Mishandling of Exceptional Conditions.
+
 ---
 
 ## CS-09 Newer C# syntax, where the project supports it (Pref)
@@ -324,6 +348,10 @@ Before applying this rule, check the project's `.csproj` for `<TargetFramework>`
 - **Collection expressions** (C# 12, .NET 8 and later): `[]` and `[a, b]` instead of `new List<T>()` and `new List<T> { a, b }`. Shorter lines, which helps CS-02.
 
 If the language version cannot be found, mention the suggestion once in the report rather than flagging every occurrence.
+
+**Why it matters:** Newer syntax (file-scoped namespaces, target-typed `new()`, collection expressions, primary constructors) removes boilerplate, saving lines and a level of indentation.
+
+**Industry standard:** .NET code style rules `IDE0161` (file-scoped namespace), `IDE0090` (simplify `new`), `IDE0300` (collection expression) and `IDE0290` (primary constructor).
 
 ---
 
@@ -340,6 +368,10 @@ public static List<RawData>? GetCachedRawData() => CachedRawData;
 
 #endregion
 ```
+
+**Why it matters:** Regions let a long AppCode class collapse to an outline in Visual Studio, so anyone can find the logic they need without scrolling.
+
+**Industry standard:** Team convention. Some style guides discourage regions (StyleCop `SA1124`) because a class that needs them may be too big, so keep classes small as well.
 
 ---
 
@@ -358,6 +390,10 @@ var url = $"{AppSettings.Api}Risk/Get?clientId={clientId}&projectId={projectId}"
 ```
 
 Long interpolated strings can still be split across lines with `+` to stay within CS-02, as in the `Problem(...)` detail in `examples/Controllers/RecipesController.cs`.
+
+**Why it matters:** Interpolated strings read in the order the text appears, with no stray `+` or missing spaces, and are easier to change.
+
+**Industry standard:** Microsoft's C# coding conventions ("use string interpolation to concatenate short strings").
 
 ---
 
@@ -388,6 +424,10 @@ Recipe recipe = new() { ... };
 foreach (string term in terms)
 ```
 
+**Why it matters:** With the type written out, a reader knows what a variable is without hovering or reading the right-hand side, which matters most in code review, where there is no hover.
+
+**Industry standard:** Microsoft's C# coding conventions allow `var` only when the type is obvious; this team is stricter. Enforceable with `IDE0008` (`csharp_style_var_elsewhere = false`).
+
 ---
 
 # Model classes
@@ -406,6 +446,10 @@ Every controller class has a `[Route("...")]` attribute.
 [Route("api/recipes")]
 public class RecipesController(AppDbContext db) : ApiControllerBase
 ```
+
+**Why it matters:** Without an explicit route, an endpoint's URL depends on conventions set elsewhere, and renaming the class can silently change or break it for every client.
+
+**Industry standard:** Microsoft's ASP.NET Core guidance recommends attribute routing for APIs.
 
 ---
 
@@ -434,7 +478,9 @@ Good:
 public async Task<ActionResult<RecipeDto>> Get(Guid id, CancellationToken ct = default)
 ```
 
-Why: the attributes drive the OpenAPI / Swagger docs, so the front-end team and clients see an accurate contract.
+**Why it matters:** The attributes drive the OpenAPI (Swagger) docs, so the frontend and other clients see an accurate contract, including every status code they have to handle.
+
+**Industry standard:** ASP.NET Core OpenAPI metadata guidance; the ASP.NET Core API analyzer warning `API1000` (action returns an undeclared status code).
 
 ---
 
@@ -462,7 +508,9 @@ public static class RecipesUtilities
 }
 ```
 
-Why: controllers stay a thin, readable list of endpoints, and the helper logic can be unit tested directly.
+**Why it matters:** Controllers stay a thin, readable list of endpoints, and helper logic in a companion class can be unit tested directly. ASP.NET Core also treats public controller methods as endpoints unless they are marked `[NonAction]`.
+
+**Industry standard:** Separation of concerns, as in Microsoft's ASP.NET Core architecture guidance; the companion class is a team convention.
 
 ---
 
@@ -496,6 +544,10 @@ public void GetShoppingList()
 
 Also check that the edge cases cover the status codes declared in CTRL-02: a 404 declared on the action but never tested is worth a Warn.
 
+**Why it matters:** Endpoints are the contract other systems depend on. A test for each one catches breaking changes before clients do, so changes can be made with confidence.
+
+**Industry standard:** Microsoft's unit testing best practices; SonarQube's default "Sonar way" quality gate expects 80% coverage on new code.
+
 ---
 
 ## CTRL-05 Thin controllers (Warn)
@@ -514,7 +566,9 @@ NutritionResultsDto results = MealPlansUtilities.CalculateNutrition(plan);
 return Ok(results);
 ```
 
-Why: business logic in a controller can only be tested through HTTP, and gets copied when another endpoint needs it. In AppCode it can be unit tested directly and reused.
+**Why it matters:** Business logic in a controller can only be tested through HTTP, and gets copied when another endpoint needs it. In AppCode it can be unit tested directly and reused.
+
+**Industry standard:** Separation of concerns and thin controllers, as in Microsoft's "Architect Modern Web Applications with ASP.NET Core and Azure" guidance.
 
 ---
 
@@ -527,3 +581,7 @@ See `examples/AppCode/WeatherApiKeyManager.cs` for a utilities class that passes
 Every public method in an AppCode / Utilities class has a unit test, written to TEST-01 in `general.md`, the same as controller actions (CTRL-04). Look in the test project for `<ClassName>Tests.cs` and a `[TestMethod]` with the same name as the method, and flag any public method without one.
 
 More AppCode / Utilities rules to follow.
+
+**Why it matters:** AppCode holds the business logic, which is where most bugs live. A test per public method pins down its behaviour, so later changes cannot quietly break it.
+
+**Industry standard:** Microsoft's unit testing best practices; SonarQube's coverage quality gate.

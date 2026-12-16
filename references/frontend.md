@@ -61,7 +61,9 @@ import { inputClass } from "./ui";
 import { useOutsideClick } from "./useOutsideClick";
 ```
 
-Why: a consistent structure makes it obvious at a glance what a file depends on, and whether it pulls in anything outside the approved libraries.
+**Why it matters:** A consistent structure shows at a glance what a file depends on, and whether it pulls in anything outside the approved libraries.
+
+**Industry standard:** ESLint `import/order` (eslint-plugin-import) groups imports in a similar way; the labels are a team convention.
 
 ---
 
@@ -122,7 +124,9 @@ Good (1 line):
 <input type="checkbox" checked={value.includes(o.id)} onChange={() => toggle(o.id)} className="accent-brand" />
 ```
 
-Why: fewer billable lines, and denser code is quicker to scan once the team is used to it.
+**Why it matters:** SonarCloud is licensed per line of code analysed, so needless lines cost money, and denser code is quicker to scan once the team is used to it.
+
+**Industry standard:** Team convention, driven by SonarCloud's lines-of-code pricing. Enforceable with ESLint `max-len` or Prettier's `printWidth`.
 
 ---
 
@@ -145,6 +149,10 @@ Good:
 // Dropdown with checkboxes and a filter box
 const items = ...
 ```
+
+**Why it matters:** Consistent comment syntax makes comments easy to spot, and editors show `/** */` comments as tooltips wherever the code is used.
+
+**Industry standard:** TSDoc and JSDoc for `/** */` comments; ESLint `spaced-comment`.
 
 ---
 
@@ -172,7 +180,9 @@ label: string;
 summary?: string;
 ```
 
-Why: neatness, and comments stand out as signposts. Blank lines and comments are not counted as billable lines by SonarCloud, so this does not conflict with FE-02.
+**Why it matters:** Blank lines around a commented block make the comment a signpost for the code it explains. SonarCloud does not bill blank lines or comments, so this costs nothing.
+
+**Industry standard:** Team convention.
 
 ---
 
@@ -222,6 +232,10 @@ describe("event-log.component.ts tests", () => {
 
 Repeated test data is covered by TEST-02 in `general.md`.
 
+**Why it matters:** A predictable layout means anyone can open a test file and find the set-up, and the test for a given method, straight away.
+
+**Industry standard:** Team convention, built on the `describe` / `it` / `beforeEach` structure of Jasmine and Jest.
+
 ---
 
 ## FE-06 Grouped class variables (Pref)
@@ -259,6 +273,10 @@ export class RiskRegisterComponent implements OnInit, ComponentCanDeactivate {
   tally: any;
 ```
 
+**Why it matters:** Grouping class variables by kind gives a long Angular component a readable contents page at the top.
+
+**Industry standard:** Team convention, in line with the Angular style guide's long-standing advice to put properties before methods.
+
 ---
 
 ## FE-07 Constructor parameters in alphabetical order (Suggest)
@@ -281,6 +299,10 @@ constructor(private audio: AudioService, public client: ClientService, private d
   private sortPipe: SortPipe, private toast: MessageService, public uiSettings: UiSettingsService,
   public utils: UtilitiesService) { }
 ```
+
+**Why it matters:** Alphabetical order makes it quick to see whether a service is injected, and avoids merge conflicts from everyone adding to the end of the list.
+
+**Industry standard:** Team convention.
 
 ---
 
@@ -318,7 +340,9 @@ getFontSize() { return this.uiSettings.getFontSize(); }
 // #endregion
 ```
 
-Why: a long component becomes navigable, and anyone can find the delete logic without reading the whole file.
+**Why it matters:** Regions make a long component navigable: it collapses to an outline, and anyone can find the logic they need without reading the whole file.
+
+**Industry standard:** Team convention, using VS Code's `// #region` folding markers.
 
 ---
 
@@ -335,6 +359,10 @@ Good:
 ```ts
 return this.http.get(`${AppSettings.api}Risk/Get?clientId=${this.clientId}&projectId=${this.projId}`);
 ```
+
+**Why it matters:** Template literals read in the order the text appears, avoid missing-space bugs, and are easier to change than a chain of `+`.
+
+**Industry standard:** ESLint `prefer-template`.
 
 ---
 
@@ -365,11 +393,19 @@ validateDate(dt: any): boolean {
 }
 ```
 
+**Why it matters:** Returning the condition says what the method checks in one place, rather than spreading it across an `if`, a `return false` and a `return true`.
+
+**Industry standard:** SonarQube "Return of boolean expressions should not be wrapped into an if-then-else statement".
+
 ---
 
 ## FE-11 Strict equality (Warn)
 
 Use `===` and `!==`, not `==` and `!=`, which coerce types in surprising ways (`0 == ""` is true). The one exception is `x == null` / `x != null`, which deliberately checks for both `null` and `undefined` in one go.
+
+**Why it matters:** `==` converts types before comparing, so `0 == ""` is true, a common source of subtle bugs. `===` compares exactly what is there.
+
+**Industry standard:** ESLint `eqeqeq`, with its `"null": "ignore"` option for the `x == null` exception.
 
 ---
 
@@ -389,11 +425,19 @@ const temp = Date.parse(dt);
 const secs = time / 1000;
 ```
 
+**Why it matters:** `var` is function-scoped and hoisted, which causes surprising bugs. `const` tells the reader a value will not change, and `let` flags the ones that do.
+
+**Industry standard:** ESLint `no-var` and `prefer-const`.
+
 ---
 
 ## FE-13 Return types on public methods (Suggest)
 
 Suggest an explicit return type on public methods of services and components, e.g. `validateString(str: string): boolean`, so callers see what comes back without reading the body. Not required where the type is obvious from a one-line body.
+
+**Why it matters:** An explicit return type documents what a method promises, and TypeScript then catches any change in the body that would break its callers.
+
+**Industry standard:** typescript-eslint `explicit-function-return-type` and `explicit-module-boundary-types`.
 
 ---
 
@@ -423,6 +467,10 @@ if (provider && !data.providers.includes(provider)) {
 }
 ```
 
+**Why it matters:** Leaving braces off single statements saves lines, while keeping them on multi-statement bodies avoids the bug where only the first statement is conditional.
+
+**Industry standard:** ESLint `curly`, whose `multi-or-nest` option is closest to this rule.
+
 ---
 
 ## FE-15 Readable hooks (Warn)
@@ -449,4 +497,6 @@ async function fetchWorkbook(url: string): Promise<ArrayBuffer> {
 
 with `useWorkbook` in its own file, holding the state and a short effect that calls `fetchWorkbook` and `parseWorkbook`.
 
-Why: effects are where React bugs hide (stale values, missing clean-up, race conditions), so they need to be the easiest code in the file to read.
+**Why it matters:** Effects are where React bugs hide (stale values, missing clean-up, race conditions), so they need to be the easiest code in the file to read.
+
+**Industry standard:** React documentation: "You Might Not Need an Effect" and "Reusing Logic with Custom Hooks"; ESLint `react-hooks/exhaustive-deps`.

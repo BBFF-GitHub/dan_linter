@@ -33,6 +33,10 @@ CSS-01, CSS-03, CSS-08 and CSS-11 together give every stylesheet the same shape,
 
 `@import`, `@use` and `@forward` go at the very top of the file, before any other entry (only `@charset` may come first). In plain CSS, an `@import` after other rules is ignored by the browser, so those styles silently never load; in SCSS, `@use` after other rules will not compile.
 
+**Why it matters:** An `@import` after other rules is silently ignored by browsers, so those styles never load, and `@use` in the wrong place stops SCSS compiling.
+
+**Industry standard:** The CSS specification (`@import` must come before all other rules except `@charset` and `@layer`); the Sass documentation for `@use`.
+
 ---
 
 ## CSS-02 One naming case: kebab-case (Warn)
@@ -40,6 +44,10 @@ CSS-01, CSS-03, CSS-08 and CSS-11 together give every stylesheet the same shape,
 Class and ID names are lower case words joined by hyphens: `risk-table`, `side-panel-header`. Flag `RiskTable`, `riskTable` and `risk_table`, and SCSS `&__element` / `&_modifier` suffixes that produce underscores. This covers names defined in stylesheets and custom class names used in markup. Tailwind's own utility classes (`flex`, `px-2`, `hover:bg-brand-wash`) are not affected.
 
 `scripts/check_lines.py` checks selector names in `.css` and `.scss` files automatically.
+
+**Why it matters:** One naming case means nobody has to guess how a class is spelt, and it matches how CSS properties and HTML attributes are written.
+
+**Industry standard:** stylelint `selector-class-pattern`, which stylelint-config-standard sets to kebab-case.
 
 ---
 
@@ -71,6 +79,10 @@ Good:
 }
 ```
 
+**Why it matters:** Alphabetical order makes any entry quick to find, and styling that does not depend on order cannot break when entries are moved or added.
+
+**Industry standard:** Team convention.
+
 ---
 
 ## CSS-04 Blank line between entries (Pref)
@@ -78,6 +90,10 @@ Good:
 Leave one blank line between each class or ID entry.
 
 `scripts/check_lines.py` checks this automatically.
+
+**Why it matters:** Blank lines between entries make a long stylesheet easy to scan.
+
+**Industry standard:** stylelint `rule-empty-line-before`, part of stylelint-config-standard.
 
 ---
 
@@ -103,6 +119,10 @@ Good (a class, or a dynamic value):
 <div style={{ width: `${progress}%` }}>
 <td [style.width.px]="columnWidth">
 ```
+
+**Why it matters:** Inline styles cannot be reused, themed or changed in one place, and a strict Content Security Policy blocks them unless `unsafe-inline` is allowed.
+
+**Industry standard:** Separation of concerns (structure in markup, presentation in stylesheets); Content Security Policy `style-src` guidance.
 
 ---
 
@@ -134,6 +154,10 @@ Good:
   padding: 6px 12px;
 }
 ```
+
+**Why it matters:** A style written once means a design change is made once, and stylesheets stay small.
+
+**Industry standard:** The DRY principle; Sass mixins and placeholder selectors exist for exactly this.
 
 ---
 
@@ -168,17 +192,29 @@ Good:
 <text className="fill-brand-grey">
 ```
 
+**Why it matters:** One shared palette keeps colours on brand, makes themes such as dark mode possible, and lets a colour change be made in one place.
+
+**Industry standard:** The design tokens approach (W3C Design Tokens Community Group); stylelint `color-no-hex` and `color-named` can enforce it.
+
 ---
 
 ## CSS-08 `::ng-deep` at the bottom (Suggest)
 
 Every `::ng-deep` entry goes at the bottom of the file, after the main entries and the `@media` blocks, so the styles that reach into child components are all in one place. (`::ng-deep` is also deprecated in Angular, so GEN-10 may suggest an alternative, but that is a separate finding.)
 
+**Why it matters:** Keeping `::ng-deep` at the bottom puts every style that reaches into child components in one place, so they are easy to review and to replace later.
+
+**Industry standard:** Team convention. Angular marks `::ng-deep` as deprecated, so these entries are the first that will need replacing.
+
 ---
 
 ## CSS-09 Meaningful class names (Warn)
 
 A class or ID name says what the element is or does, not what it looks like or when it was added. Flag names like `.box2`, `.temp`, `.new-style`, `.red-text` or `.left-thing`. `.risk-table-header` or `.error-message` say what they are for, and still make sense when the colour or position changes. GEN-06 applies the same idea to code.
+
+**Why it matters:** A name that says what an element is still makes sense when the design changes; `.red-text` becomes wrong the day it turns blue.
+
+**Industry standard:** W3C's long-standing advice to "use class with semantics in mind".
 
 ---
 
@@ -207,8 +243,16 @@ Good:
 }
 ```
 
+**Why it matters:** Indented nesting shows the hierarchy at a glance, the same as nested code blocks.
+
+**Industry standard:** The Sass documentation's layout; formatters such as Prettier indent nesting this way.
+
 ---
 
 ## CSS-11 `@media` blocks between the main styling and `::ng-deep` (Suggest)
 
 `@media` blocks go after all the main class and ID entries, and before any `::ng-deep` entries (see "File layout" above).
+
+**Why it matters:** A fixed file layout means everyone knows where to find the responsive overrides.
+
+**Industry standard:** Team convention.

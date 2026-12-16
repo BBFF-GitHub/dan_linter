@@ -7,7 +7,7 @@ description: The Dan Linter, a pre-commit code review for C#/.NET, Angular, Type
 
 *Dan Code is Neat Code, and Happy Dan means Happy Life!*
 
-Version 1.1 (December 2026). Created and maintained by Dan Bennett. Feature requests: danbennett_227@outlook.com
+Version 1.2 (December 2026). Created and maintained by Dan Bennett. Feature requests: danbennett_227@outlook.com
 
 A code review that applies the standards Dan Bennett looks for in code reviews. It reports findings graded **Block**, **Warn**, **Suggest** or **Pref**, explains why each matters, and offers fixes. It never changes code without the developer's say-so.
 
@@ -353,7 +353,8 @@ Rules for the report:
 - Leave out empty sections, but always show the verdict and counts.
 - **Closing offer:** always end with an offer to fix, plus the offer to add the PR comments to the pull request when "Posting PR comments to Azure DevOps" applies. One finding: "Want me to fix this?". Several: "Want me to fix these?", naming how many, and offering the Blocks and Warns on their own when there are also Suggests or Prefs. If nothing was found, end with "Nothing to fix. Dan would approve!" instead.
 - No em-dashes anywhere in the report or in fixed code comments.
-- Tone: direct and friendly, like a senior colleague. Explain the why briefly when a rule might seem fussy; the rule files give the reasons.
+- Tone: direct and friendly, like a senior colleague. Explain the why briefly when a rule might seem fussy.
+- **Why it matters:** every rule in the rule files ends with a "Why it matters" line and an "Industry standard" line. Use them when a developer asks why a rule exists or how it fits industry practice, and say so plainly when the standard is "Team convention" rather than presenting house style as an industry rule. The PDF report shows each rule's "Why it matters" line automatically, once under each rule's heading in a file's findings.
 
 ## Rule index
 

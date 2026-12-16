@@ -58,7 +58,7 @@ ORDER = {level: index for index, level in enumerate(LEVELS)}
 CODE = {"file": INK, "lines": ORANGE_TEXT, "location": MUTED, "code": INK}
 COMPANY = "Bennett Technology"
 TAGLINE = "Dan Code is Neat Code, and Happy Dan means Happy Life!"
-VERSION = "1.1"
+VERSION = "1.2"
 FEEDBACK = "danbennett_227@outlook.com"
 TEST_RULES = {"TEST-01", "TEST-02", "FE-05", "CTRL-04", "APP-01"}
 # Security rules outside the SEC- range, which also count towards PEN Test Readiness
@@ -92,6 +92,7 @@ table.perfile {{ width: 100%; table-layout: fixed; }}
 table.perfile td {{ font-size: 8.5pt; line-height: 1.6; }}
 .finding.multi {{ page-break-inside: auto; }}
 .finding h4 {{ page-break-after: avoid; }}
+.why {{ color: {MUTED}; font-size: 8.5pt; font-style: italic; margin: 0 0 4px 0; page-break-after: avoid; }}
 table.rules td, table.rules th {{ font-size: 8.5pt; padding: 3px 6px; word-wrap: break-word; }}
 table.rules .pr {{ padding: 0 4px; }}
 .save {{ color: {INK}; font-weight: bold; }}
@@ -148,6 +149,21 @@ def rule_names():
             if match:
                 names[match.group(1)] = match.group(2).replace("`", "")
     return names
+
+
+def rule_whys():
+    """Each rule's "Why it matters" line from the rule files, so the report explains every rule it reports."""
+    folder = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "references")
+    whys, rule = {}, None
+    for path in sorted(glob.glob(os.path.join(folder, "*.md"))):
+        for line in open(path, encoding="utf-8"):
+            heading = re.match(r"## ([A-Z]+-\d+) ", line)
+            if heading:
+                rule = heading.group(1)
+            elif rule and line.startswith("**Why it matters:**"):
+                whys[rule] = line.split("**Why it matters:**", 1)[1].strip()
+
+    return whys
 
 
 def esc(text):
@@ -352,7 +368,7 @@ def two_columns(head, rows):
 
 
 def build_html(report, markers=False, pages=None):
-    names = rule_names()
+    names, whys = rule_names(), rule_whys()
     findings = report.get("findings", [])
 
     def target(anchor):
@@ -493,7 +509,9 @@ def build_html(report, markers=False, pages=None):
                 anchored.add(anchor)
                 block = (single_finding(group[0], names, head_attr) if len(group) == 1
                          else merged_findings(group, names, head_attr))
-                out.append(block.replace("</h4>", f"{head_mark}</h4>", 1))
+                why = whys.get(group[0]["rule"])
+                why_html = f"<p class='why'><b>Why it matters:</b> {esc(why)}</p>" if why else ""
+                out.append(block.replace("</h4>", f"{head_mark}</h4>{why_html}", 1))
     else:
         out.append("<p>Nothing to fix. Dan would approve!</p>")
 

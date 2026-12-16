@@ -12,17 +12,29 @@ Severity key: **Block** (absolutely must change), **Warn** (must change), **Sugg
 
 No passwords, API keys, tokens, connection strings or client secrets in code or committed config. They belong in user secrets, environment variables or Key Vault.
 
+**Why it matters:** Anything committed is copied into every clone, build log and backup, and stays in the history after it is deleted, so a leaked key has to be treated as compromised and replaced.
+
+**Industry standard:** CWE-798 (use of hard-coded credentials); OWASP Secrets Management Cheat Sheet.
+
 ---
 
 ## GEN-02 Leftover debug code (Block)
 
 No commented-out code, `console.log` / `Console.WriteLine` / `Debug.WriteLine` left in from debugging, or `debugger;` statements.
 
+**Why it matters:** Commented-out code leaves readers guessing whether it still matters (source control already keeps the old version), and leftover debug output can leak data into the browser console or logs.
+
+**Industry standard:** SonarQube "Sections of code should not be commented out" (S125); ESLint `no-console` and `no-debugger`; CWE-489 (active debug code).
+
 ---
 
 ## GEN-03 TODOs need a ticket (Suggest)
 
 A `TODO` or `FIXME` must reference a ticket, e.g. `// TODO MP-123: handle archived recipes`, so the work is tracked rather than forgotten.
+
+**Why it matters:** A TODO with no ticket is invisible to planning, so it is usually forgotten. A ticket number means the work is tracked and anyone can find the context.
+
+**Industry standard:** SonarQube "Track uses of TODO tags" (S1135).
 
 ---
 
@@ -48,11 +60,19 @@ const leadTimeGain = LEAD_TIME_GAIN[promptQuality];
 const cycleTimeGainPct = Math.min(effectiveImpact * cycleTimeGain, MAX_CYCLE_TIME_GAIN);
 ```
 
+**Why it matters:** A bare number or string gives no clue what it means or why it has that value, and when it is repeated every copy has to be found to change it. A named constant explains itself and changes in one place.
+
+**Industry standard:** SonarQube "Magic numbers should not be used" (S109); ESLint `no-magic-numbers`.
+
 ---
 
 ## GEN-05 Method size and nesting (Warn)
 
 Flag methods that do several unrelated jobs or nest more than three levels deep. Suggest splitting or returning early.
+
+**Why it matters:** Long, deeply nested methods are where bugs hide: every level of nesting is another condition to hold in your head, and they are hard to test. Smaller methods that return early are easier to follow.
+
+**Industry standard:** SonarQube "Cognitive Complexity of methods should not be too high" (S3776) and "Control flow statements should not be nested too deeply" (S134); ESLint `max-depth`.
 
 ---
 
@@ -77,6 +97,10 @@ const flywheelBusinessValue = Math.round(velocityGainPct * 100);
 const effectiveImpact = promptQualityScore * adoption;
 ```
 
+**Why it matters:** Code is read far more often than it is written, and a name is often the only documentation a reader gets. A vague name makes everyone after you work out its meaning again.
+
+**Industry standard:** Microsoft .NET Framework Design Guidelines on naming (favour readability over brevity, avoid abbreviations); PEP 8 naming conventions.
+
 ---
 
 ## GEN-07 Unused imports and variables (Block)
@@ -88,6 +112,10 @@ Bad (`ConfirmationDialog` is never used):
 import { ComponentCanDeactivate } from "../shared/guards/component-can-deactivate.guard";
 import { ConfirmationDialog } from "app/reusable-components/confirmation-dialog/confirmation-dialog.component";
 ```
+
+**Why it matters:** Unused imports and variables mislead readers into thinking they matter, can hide a bug (a value worked out and then never used), and in the frontend can pull whole libraries into the bundle.
+
+**Industry standard:** .NET `IDE0005` (unnecessary using directive) and `IDE0059` (unnecessary value assignment); ESLint `no-unused-vars`; Pyflakes `F401`.
 
 ---
 
@@ -109,11 +137,19 @@ Good:
 if (!str || !str.trim()) return false;
 ```
 
+**Why it matters:** A check that can never change the outcome makes readers wonder what case it guards against, and suggests the author was unsure what the code does.
+
+**Industry standard:** SonarQube's rules on conditions that are always true or always false.
+
 ---
 
 ## GEN-09 No empty constructors (Pref)
 
 Remove constructors that take no parameters and do nothing, e.g. `constructor() { }` in TypeScript or `public MyClass() { }` in C#. The class works the same without them.
+
+**Why it matters:** An empty constructor is noise: the class behaves exactly the same without it.
+
+**Industry standard:** typescript-eslint `no-useless-constructor`; SonarQube's rule on redundant constructors.
 
 ---
 
@@ -122,6 +158,10 @@ Remove constructors that take no parameters and do nothing, e.g. `constructor() 
 Point out deprecated APIs (e.g. `document.execCommand("copy")`, replaced by `navigator.clipboard`) and dependencies that are well behind their current version. It is only ever a Suggest, never higher: upgrading can cause more problems than it solves, so mention it once and leave the decision to the developer.
 
 **Exception: Tailwind with a shared UI library pinned to an older version.** The team's Tailwind UI library (`@company/ui` and its sister packages) is currently built for Tailwind 3.4, so a project using it is pinned to Tailwind 3.4 on purpose. If the project uses that library, report an outdated Tailwind version as a **Pref**, not a Suggest, and say why: upgrade only once the library supports the newer version. Every other GEN-10 finding stays a Suggest.
+
+**Why it matters:** Deprecated APIs will eventually be removed, and old dependencies miss bug and security fixes. Flagging them early lets the team plan upgrades rather than be forced into them.
+
+**Industry standard:** OWASP Top 10:2025 A03 Software Supply Chain Failures, which covers outdated components.
 
 ---
 
@@ -148,6 +188,10 @@ Good:
   return max ? total / max : 0;
 ```
 
+**Why it matters:** A blank line after a block marks where its work ends, so the next step reads as a separate thought rather than part of the loop.
+
+**Industry standard:** Team convention. ESLint `padding-line-between-statements` can enforce it in JavaScript and TypeScript.
+
 ---
 
 ## GEN-12 No alignment padding (Warn)
@@ -167,6 +211,10 @@ pq: effectivePQ,
 promptQ: pqLabel,
 aiInc: aiIncScore >= 0.5,
 ```
+
+**Why it matters:** Column alignment looks tidy until a longer name is added. Then every aligned line has to change, which bloats the diff and hides the real change in review.
+
+**Industry standard:** PEP 8 (no extra spaces around an assignment to line it up with another); ESLint `no-multi-spaces`; the default .NET formatting settings.
 
 ---
 
@@ -206,6 +254,10 @@ await db.SaveChangesAsync(ct);
 return NoContent();
 ```
 
+**Why it matters:** When every method follows the same shape (declare, work out, act, return), readers know where to look for each part.
+
+**Industry standard:** Team convention.
+
 ---
 
 ## GEN-14 No decorative comment padding (Suggest)
@@ -224,6 +276,10 @@ Good:
 // Request bodies
 ```
 
+**Why it matters:** Banner and divider comments carry no information, break as soon as the text changes length, and are a tell-tale sign of unreviewed AI output.
+
+**Industry standard:** Clean Code (Robert C. Martin), which lists banners and position markers as noise comments.
+
 ---
 
 ## GEN-15 Duplicated code (Warn)
@@ -236,6 +292,10 @@ Bad: three controllers each loading a meal plan, checking it exists, checking th
 
 Good: `MealPlansUtilities.LoadForUser(db, id, CurrentUser, ct)` called from all three.
 
+**Why it matters:** Duplicated code means every fix and change has to be made in several places, and sooner or later one copy gets missed.
+
+**Industry standard:** The DRY principle ("Don't Repeat Yourself", The Pragmatic Programmer); SonarQube's duplicated blocks check.
+
 ---
 
 ## TEST-01 One test per method, edge cases inside (Warn)
@@ -245,7 +305,9 @@ Each method under test gets **one** test, named after the method. Its edge cases
 - C#: one `[TestMethod]` per method, named the same as the method. See CTRL-04 and APP-01 in `csharp.md`.
 - Frontend: one `it("--> <Method Name> method", ...)` per method. See FE-05 in `frontend.md`.
 
-Why: the test file reads as a map of the class, one entry per method, and every case for a method can be found in one place.
+**Why it matters:** The test file reads as a map of the class, one test per method, with every case for a method in one place.
+
+**Industry standard:** Team convention. Many guides, including Microsoft's unit testing best practices, prefer one test per scenario; this team chose one per method so test files are easier to navigate.
 
 ---
 
@@ -272,5 +334,6 @@ const twoAuditTrailEvents = [{ ...auditTrailRow, timestamp: "2024-04-11T08:48:00
 component.auditTrailEvents = [...twoAuditTrailEvents];
 ```
 
-Why: fewer and shorter lines, and when the data shape changes it is updated in one place.
+**Why it matters:** Shared data in named constants means fewer, shorter lines, and when the data changes shape it is updated in one place rather than in every test.
 
+**Industry standard:** Microsoft's unit testing best practices (avoid magic strings in tests); the same idea as GEN-04.
