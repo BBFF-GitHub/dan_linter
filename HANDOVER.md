@@ -116,7 +116,7 @@ The reasons behind the choices most likely to be questioned.
 - **Never split:** SVG data, long `className` lists, long user-facing text and AI prompts, because splitting them is risky or harder to read. Type definitions, config files and top-level constant data are exempt from FE-02 altogether.
 - **Braces stay in C#.** Standard C# style keeps `{` on its own line; condensing applies to everything else.
 - **Object initialisers stay one property per line,** inside methods. They read better as a list.
-- **Braces:** a single statement needs no braces, but more than one statement on one line keeps them (removing them would leave only the first statement conditional), and so does a single multi-line block of JSX.
+- **Braces:** a single statement needs no braces, but more than one statement on one line keeps them (removing them would leave only the first statement conditional), and so does a single multi-line block of JSX. In C#, a loop whose body is an `if` keeps its braces even when the `if` is the only statement (December 2026, after the linter told a developer to strip them), so it is always clear where the loop ends.
 - **`var` is fine for streams, groupings, long async results, `out var` and config sections,** and is otherwise a Warn.
 - **`///` comments replace `[Description]` attributes,** including `[property: Description]` in records. Comments only on public methods; private ones just need `//` where the logic is not obvious.
 - **"Components", not "Modules",** in C# and frontend import labels. Python keeps "Modules", which is the Python term.

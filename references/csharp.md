@@ -220,6 +220,24 @@ foreach (var term in terms)
 if (recipe is null) return NotFound();
 ```
 
+**Exception: a loop whose body is an `if` keeps its braces.** When a `for`, `foreach`, `while` or `do` loop contains an `if` statement, the loop keeps its braces, even when the `if` is the only statement in it. Never flag these braces under CS-04. The `if` inside still follows the rule: no braces when its own body is a single statement. Keeping the loop's braces makes it obvious where the loop ends, and stops a later `else` or extra statement landing in the wrong place.
+
+Good (do not flag):
+```csharp
+foreach (ConstructorStandingDto row in rows)
+{
+    if (!string.IsNullOrWhiteSpace(row.Team))
+        season.ConstructorStandings.Add(SeasonsUtilities.ToStanding(row));
+}
+```
+
+Bad:
+```csharp
+foreach (ConstructorStandingDto row in rows)
+    if (!string.IsNullOrWhiteSpace(row.Team))
+        season.ConstructorStandings.Add(SeasonsUtilities.ToStanding(row));
+```
+
 **Why it matters:** Leaving braces off single statements saves lines, while keeping them on multi-statement bodies avoids the classic bug where only the first statement is conditional.
 
 **Industry standard:** Configurable in .NET with `IDE0011` (`csharp_prefer_braces = when_multiline`). Apple's 2014 "goto fail" security bug is the well-known example of the risk braces prevent.
