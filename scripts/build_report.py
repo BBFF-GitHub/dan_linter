@@ -58,7 +58,7 @@ ORDER = {level: index for index, level in enumerate(LEVELS)}
 CODE = {"file": INK, "lines": ORANGE_TEXT, "location": MUTED, "code": INK}
 COMPANY = "Bennett Technology"
 TAGLINE = "Dan Code is Neat Code, and Happy Dan means Happy Life!"
-VERSION = "1.2.2"
+VERSION = "1.2.3"
 FEEDBACK = "danbennett_227@outlook.com"
 TEST_RULES = {"TEST-01", "TEST-02", "FE-05", "CTRL-04", "APP-01"}
 # Security rules outside the SEC- range, which also count towards PEN Test Readiness

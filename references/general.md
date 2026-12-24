@@ -82,6 +82,7 @@ Names say what something is or does, clearly enough for someone new to the code.
 
 - **Method names** must explain what the method does from the name alone: a verb plus what it acts on, e.g. `CalculateDomainScores`, `BuildInsightPrompt`. Flag names like `Handle`, `Process`, `DoWork`, `Run2` or `Helper`, where you have to read the body to know what happens.
 - **Short names are forgivable** for lambda parameters (`s => s.Name`) and for loop variables in short loops (`for (int i = 0; ...)`, `foreach (Risk r in risks)`). In a loop body longer than about 10 lines, suggest a fuller name as a Pref.
+- **Exception: names that mirror another tool's data.** When properties, record parameters or fields take their names from data another tool or system produces or reads (JSON keys, an external API's fields, CSV headers, a file format), do not flag them under GEN-06, and do not suggest renaming them, even with `JsonPropertyName` or a mapping attribute. Renaming them can break the import or export, or drift from the other tool's format. Signs of this: models used to read or write an export file, an import endpoint, or a comment naming the source format. If the source is not obvious, mention it under "Worth a second look" as a question, rather than as a finding.
 
 Bad:
 ```js

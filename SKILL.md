@@ -7,7 +7,7 @@ description: The Dan Linter, a pre-commit code review for C#/.NET, Angular, Type
 
 *Dan Code is Neat Code, and Happy Dan means Happy Life!*
 
-Version 1.2.2 (December 2026). Created and maintained by Dan Bennett. Feature requests: danbennett_227@outlook.com
+Version 1.2.3 (December 2026). Created and maintained by Dan Bennett. Feature requests: danbennett_227@outlook.com
 
 A code review that applies the standards Dan Bennett looks for in code reviews. It reports findings graded **Block**, **Warn**, **Suggest** or **Pref**, explains why each matters, and offers fixes. It never changes code without the developer's say-so.
 
