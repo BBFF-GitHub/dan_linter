@@ -447,6 +447,16 @@ The TypeScript twin of CS-04. When the body is a **single statement**, leave out
 
 **Exception for markup.** When the single statement is a block of JSX or HTML spanning several lines, such as `return (<div>...</div>);` with markup inside, keep the braces. Without them, the condition and its multi-line markup are hard to tell apart.
 
+**Exception: a loop whose body is an `if` keeps its braces.** As in CS-04, when a `for`, `for...of`, `for...in`, `while` or `do` loop contains an `if` statement, the loop keeps its braces, even when the `if` is the only statement in it. Never flag these braces under FE-14. The `if` inside still follows the rule.
+
+Good (do not flag):
+```ts
+for (const result of season.results) {
+  if (result.finishers.length > 0)
+    racesDone.add(result.raceNumber);
+}
+```
+
 Bad:
 ```ts
 if (maOverrides[s]?.mat != null && maOverrides[s].mat !== '') {

@@ -7,7 +7,7 @@ description: The Dan Linter, a pre-commit code review for C#/.NET, Angular, Type
 
 *Dan Code is Neat Code, and Happy Dan means Happy Life!*
 
-Version 1.2.1 (December 2026). Created and maintained by Dan Bennett. Feature requests: danbennett_227@outlook.com
+Version 1.2.2 (December 2026). Created and maintained by Dan Bennett. Feature requests: danbennett_227@outlook.com
 
 A code review that applies the standards Dan Bennett looks for in code reviews. It reports findings graded **Block**, **Warn**, **Suggest** or **Pref**, explains why each matters, and offers fixes. It never changes code without the developer's say-so.
 
@@ -189,7 +189,7 @@ Treat every line you write or change as new code under review. In particular, th
 
 - **Explicit types (CS-12):** new variables get real types, not `var` (unless one of the CS-12 exceptions applies).
 - **Method layout (GEN-13) and blank lines after blocks (GEN-11):** keep the declarations, logic, actions, return stages when editing a method, or when splitting one up.
-- **Braces (CS-04, FE-14):** no braces on single statements, but keep them on multi-statement lines and multi-line JSX. In C#, a loop whose body is an `if` always keeps its braces (the CS-04 exception).
+- **Braces (CS-04, FE-14):** no braces on single statements, but keep them on multi-statement lines and multi-line JSX. A loop whose body is an `if` always keeps its braces, in C# and TypeScript (the CS-04 and FE-14 exceptions).
 - **Line length (CS-02, FE-02, PY-11):** a renamed variable or added argument can push a line over the limit.
 - **Extracted methods:** when splitting a method (GEN-05) or slimming a controller (CTRL-05), the new method goes in the AppCode companion class as a public method, never a private method in the controller (CTRL-03), and gets its `///` comments (CS-03), a return type (FE-13) and a unit test if tests are in scope (APP-01, FE-05).
 - **Imports (CS-01, FE-01, PY-02, GEN-07):** a new import goes into the right labelled group in alphabetical order, and an import a fix made unused is removed.
