@@ -67,6 +67,27 @@ using MealPlanner.Api.Models;
 using MealPlanner.Api.Services;
 ```
 
+**Exception: where the pipeline runs `dotnet format`.** `dotnet format --verify-no-changes` needs the whole `using` list in one alphabetical order, labels and all, so an external namespace that sorts after an internal one (`Xunit` after `MealPlanner...`) fails the build with an imports ordering error. In a repo whose pipeline runs it (see "The repo's pipeline" in `SKILL.md`):
+
+- Keep the labelled groups, but never recommend an order that breaks the overall alphabetical order.
+- When an external namespace would sort after an internal one, recommend making it a global using for that project instead (`<Using Include="Xunit" />` in the `.csproj`, or a `GlobalUsings.cs` file), so the groups stay labelled and in order.
+- Do not flag a file whose order matches what `dotnet format` expects, even if a group is out of place.
+
+Fails `dotnet format` (`Xunit` sorts after `MealPlanner`):
+```csharp
+// External Components
+using Xunit;
+
+// Internal Components
+using MealPlanner.Api.Data.Entities;
+```
+
+Passes (with `<Using Include="Xunit" />` in the test project's `.csproj`):
+```csharp
+// Internal Components
+using MealPlanner.Api.Data.Entities;
+```
+
 **Why it matters:** A consistent structure shows at a glance what a file depends on, and whether it reaches into other parts of the solution.
 
 **Industry standard:** Microsoft's C# coding conventions put `using` directives at the top with `System` first (`dotnet_sort_system_directives_first`); the labelled groups are a team convention.
@@ -82,10 +103,10 @@ Same rule as FE-02. SonarCloud is licensed per line of code analysed, so unneces
 - When it does not fit, pack as much as fits on each line rather than putting one item per line.
 - Exception: a line may run to **130 characters** (not counting indentation) when the overflow is a single unbreakable item, such as a long string literal, URL or log message, and splitting it would add lines. Anything over 130 must be split onto a new line regardless. Long regular expressions are also exempt from the 130 cap, provided the pattern is moved into a named constant, e.g. `const EMAIL_PATTERN = /.../;`, rather than written inline.
 - Applies to method signatures, constructor parameters, positional record parameters, object and collection initialisers, and method calls.
-- A line that is long because of a description attribute, e.g. `[property: Description("...")] string Description` in a record, cannot sensibly be split. Do not suggest splitting it: the fix is to move the text into a `/// <param>` comment (CS-03), which also takes it out of the line count.
+- A line that is long because of a description attribute, e.g. `[property: Description("...")] string Description` in a record, or `[Description("...")]` on an action parameter, needs care, because `[Description]` may be what feeds the API docs. See "`[Description]` and the API docs" below before recommending a fix. Where it is safe, the fix is to move the text into a `/// <param>` comment (CS-03), which also takes it out of the line count.
 - Also applies to comments, including `///` XML doc comments: put `<summary>` and its text on the same line, and pack the text up to the limit rather than wrapping early.
 - Braces are not a target for condensing. Opening `{` for namespaces, classes, methods, properties with bodies and control blocks (`if`, `foreach`, `try` etc.) stays on its own line, in standard C# style. Inline braces are fine where the whole construct fits on one line: initialisers, auto-properties (`{ get; set; }`) and short lambdas.
-- These rules take precedence over formatter defaults (`dotnet format`, `.editorconfig`, IDE auto-format). Flag conflicting settings rather than following them.
+- These rules take precedence over formatter defaults (`.editorconfig`, IDE auto-format), and conflicting settings are flagged rather than followed, **except where the pipeline runs `dotnet format --verify-no-changes`**. There the formatter wins: never recommend a layout it would fail on or revert, and do not flag code laid out the way it requires.
 
 Bad (6 lines):
 ```csharp
@@ -102,7 +123,7 @@ public RecipeService(IRecipeRepository repository, ILogger<RecipeService> logger
 {
 ```
 
-Exception: object initialisers inside a method body keep **one property per line**, in both Controllers and AppCode / Utilities. Setting up a new object reads more clearly as a list, so do not flag these. Constructor calls with positional arguments (`new RecipeSummaryDto(r.Id, r.Name, ...)`) are not initialisers and are still condensed.
+Exception: object initialisers inside a method body keep **one property per line**, in both Controllers and AppCode / Utilities. This includes anonymous objects (`new { ... }`), for example in a LINQ `Select`: keep one member per line, and never condense them, as `dotnet format` lays anonymous types out one member per line by default (`csharp_new_line_before_members_in_anonymous_types`). Setting up a new object reads more clearly as a list, so do not flag these. Constructor calls with positional arguments (`new RecipeSummaryDto(r.Id, r.Name, ...)`) are not initialisers and are still condensed.
 
 Correct as is:
 ```csharp
@@ -158,6 +179,23 @@ Good (2 lines):
 ```csharp
 /// <summary>The targets a new plan for a household starts with: those of the latest plan for the same household
 /// that has any. Empty, with no source, when there is none.</summary>
+```
+
+**`[Description]` and the API docs.** On an API controller's action parameters, and on the models it accepts or returns, `[Description]` can be what puts the description into `openapi.json`. Before recommending a move to `///`, check what generates the API docs (the API project's `.csproj` and `Program.cs`):
+
+- **Keep `[Description]`** when the project uses `Microsoft.AspNetCore.OpenApi` on .NET 9 or earlier, which reads `[Description]` but not XML comments. Removing it drops the descriptions from the API docs, and breaks any pipeline check that requires them. If the line is too long, wrap the signature instead (pack the parameters, as above), and do not flag the attribute under CS-02 or CS-03.
+- **Recommend `///`** only when XML comments feed the API docs: `Microsoft.AspNetCore.OpenApi` on .NET 10 or later, Swashbuckle with `IncludeXmlComments`, or a custom transformer that reads them, with `<GenerateDocumentationFile>` on in the `.csproj`.
+- If you cannot tell, keep `[Description]`, and ask under "Worth a second look".
+
+Keep on .NET 9 (leave the attribute where it is; wrap only if the signature goes over 120 characters):
+```csharp
+public async Task<ActionResult<MealPlanDto>> Get([Description("Meal plan id.")] Guid mealPlanId, CancellationToken ct)
+```
+
+Only on .NET 10, or when XML comments feed the API docs:
+```csharp
+/// <param name="mealPlanId">Meal plan id.</param>
+public async Task<ActionResult<MealPlanDto>> Get(Guid mealPlanId, CancellationToken ct)
 ```
 
 **Why it matters:** SonarCloud is licensed per line of code analysed, so needless lines cost money, and denser code is quicker to scan once the team is used to it. Comment lines are not billed, so for comments the reason is readability and consistency.

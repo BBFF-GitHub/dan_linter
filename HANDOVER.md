@@ -115,10 +115,11 @@ The reasons behind the choices most likely to be questioned.
 - **Markup gets 140 / 150.** JSX and HTML lines were flagged far too often at 120.
 - **Never split:** SVG data, long `className` lists, long user-facing text and AI prompts, because splitting them is risky or harder to read. Type definitions, config files and top-level constant data are exempt from FE-02 altogether.
 - **Braces stay in C#.** Standard C# style keeps `{` on its own line; condensing applies to everything else.
-- **Object initialisers stay one property per line,** inside methods. They read better as a list.
+- **Object initialisers stay one property per line,** inside methods, including anonymous objects (v1.3). They read better as a list, and `dotnet format` lays anonymous types out that way.
+- **The pipeline wins (v1.3).** Where a repo's pipeline runs `dotnet format --verify-no-changes` or an OpenAPI check, the linter checks for it first and never recommends a fix that would fail it. CS-01 keeps its labels but follows the formatter's alphabetical order, with a global using for an external namespace that would sort after an internal one. Raised as a feature request by a client's developers, December 2026.
 - **Braces:** a single statement needs no braces, but more than one statement on one line keeps them (removing them would leave only the first statement conditional), and so does a single multi-line block of JSX. In C# and TypeScript (CS-04, FE-14), a loop whose body is an `if` keeps its braces even when the `if` is the only statement (December 2026, after the linter told a developer to strip them), so it is always clear where the loop ends.
 - **`var` is fine for streams, groupings, long async results, `out var` and config sections,** and is otherwise a Warn.
-- **`///` comments replace `[Description]` attributes,** including `[property: Description]` in records. Comments only on public methods; private ones just need `//` where the logic is not obvious.
+- **`///` comments replace `[Description]` attributes,** including `[property: Description]` in records, **except where `[Description]` feeds the API docs** (v1.3): `Microsoft.AspNetCore.OpenApi` on .NET 9 reads `[Description]`, not XML comments, so removing it broke a client's OpenAPI check. XML comments feed it from .NET 10. Comments only on public methods; private ones just need `//` where the logic is not obvious.
 - **"Components", not "Modules",** in C# and frontend import labels. Python keeps "Modules", which is the Python term.
 - **Python naming:** camelCase or snake_case are both fine, as long as a file uses one.
 - **Unit test and docs checks are optional per run,** because some repos have no tests yet by design, and the checks would fill the report with Blocks.

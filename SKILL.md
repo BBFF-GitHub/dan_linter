@@ -7,7 +7,7 @@ description: The Dan Linter, a pre-commit code review for C#/.NET, Angular, Type
 
 *Dan Code is Neat Code, and Happy Dan means Happy Life!*
 
-Version 1.2.3 (December 2026). Created and maintained by Dan Bennett. Feature requests: danbennett_227@outlook.com
+Version 1.3 (December 2026). Created and maintained by Dan Bennett. Feature requests: danbennett_227@outlook.com
 
 A code review that applies the standards Dan Bennett looks for in code reviews. It reports findings graded **Block**, **Warn**, **Suggest** or **Pref**, explains why each matters, and offers fixes. It never changes code without the developer's say-so.
 
@@ -101,6 +101,7 @@ Before running any checks, in either mode, ask two questions together:
 - **C#:** Model (under `Models/`, `Dtos/`, `Entities/`, or records and DTOs), Controller (class ending `Controller`), or AppCode / Utilities (under `AppCode/`, `Utilities/`, `Services/`, or shared helpers). The C# file explains which rules apply to which kind.
 - **Frontend:** component, service, hook, utility module or test file (`*.spec.ts`, `*.test.ts`, `*.test.tsx`). Note whether it belongs to the old stack (Angular, PrimeNG) or the new one (React, Tailwind, `@company/ui`), as FE-01 labels differ.
 - **C# language version:** before applying CS-09, check the project's `.csproj` for `TargetFramework` and `LangVersion`.
+- **The repo's pipeline (C# only):** before recommending any C# fix, check whether the build pipeline enforces formatting or API docs. Look in `azure-pipelines*.yml`, `.azure-pipelines/`, `.github/workflows/`, `.gitlab-ci.yml` and any pipeline templates they reference, for `dotnet format` (especially `--verify-no-changes`) and for OpenAPI checks (an `openapi.json` linted or compared, Spectral, or a shared API docs check). Note what you find, and apply the pipeline exceptions in CS-01 and CS-02: never recommend a fix the pipeline would fail or revert. If the pipeline files are not in the repo (e.g. a shared template elsewhere), say so in one line and ask the developer whether `dotnet format` or an OpenAPI check runs on their pull requests. In a repo audit, do this once, at the start.
 
 ### 4. Run the deterministic checks
 
@@ -192,6 +193,7 @@ Treat every line you write or change as new code under review. In particular, th
 - **Braces (CS-04, FE-14):** no braces on single statements, but keep them on multi-statement lines and multi-line JSX. A loop whose body is an `if` always keeps its braces, in C# and TypeScript (the CS-04 and FE-14 exceptions).
 - **Line length (CS-02, FE-02, PY-11):** a renamed variable or added argument can push a line over the limit.
 - **Extracted methods:** when splitting a method (GEN-05) or slimming a controller (CTRL-05), the new method goes in the AppCode companion class as a public method, never a private method in the controller (CTRL-03), and gets its `///` comments (CS-03), a return type (FE-13) and a unit test if tests are in scope (APP-01, FE-05).
+- **Pipeline checks (CS-01, CS-02):** where the pipeline runs `dotnet format` or an OpenAPI check, a fix must still pass it: keep `[Description]` where it feeds the API docs, keep anonymous objects one member per line, and keep the `using` list alphabetical across groups.
 - **Imports (CS-01, FE-01, PY-02, GEN-07):** a new import goes into the right labelled group in alphabetical order, and an import a fix made unused is removed.
 - **Names (GEN-06):** new variables, parameters and methods get names that pass GEN-06 first time.
 - **Region and variable groups (FE-08, CS-10, FE-06):** new methods and fields go in the right region or group.
