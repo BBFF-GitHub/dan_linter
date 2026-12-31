@@ -35,13 +35,14 @@ so they always match the findings.
 import base64
 import glob
 import html
-import urllib.parse
 import json
 import os
 import re
 import shutil
 import subprocess
 import sys
+import unicodedata
+import urllib.parse
 from collections import Counter, OrderedDict
 from datetime import datetime
 
@@ -58,7 +59,7 @@ ORDER = {level: index for index, level in enumerate(LEVELS)}
 CODE = {"file": INK, "lines": ORANGE_TEXT, "location": MUTED, "code": INK}
 COMPANY = "Bennett Technology"
 TAGLINE = "Dan Code is Neat Code, and Happy Dan means Happy Life!"
-VERSION = "1.3"
+VERSION = "1.3.1"
 FEEDBACK = "danbennett_227@outlook.com"
 TEST_RULES = {"TEST-01", "TEST-02", "FE-05", "CTRL-04", "APP-01"}
 # Security rules outside the SEC- range, which also count towards PEN Test Readiness
@@ -559,7 +560,8 @@ def find_pages(pdf_path):
         return None
     pages = {}
     for index, page in enumerate(PdfReader(pdf_path).pages):
-        text = page.extract_text().replace("\t", "").replace("\n", "").replace(" ", "")
+        # NFKC turns ligatures such as "ﬁ" (which fonts draw for "fi") back into plain letters, so anchors match
+        text = unicodedata.normalize("NFKC", page.extract_text()).replace("\t", "").replace("\n", "").replace(" ", "")
         for anchor in re.findall(r"@@([\w-]+)@@", text):
             pages.setdefault(anchor, index)
     return pages
