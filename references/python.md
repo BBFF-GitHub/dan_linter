@@ -47,15 +47,12 @@ The Python equivalent of FE-01 and CS-01. Imports sit under the header in two la
 
 Within each group, sort alphabetically by module name, case-insensitively, mixing `import x` and `from x import y` lines.
 
+**Several imports on one line are fine.** `import csv, json, os` and `from urllib.parse import quote, urlencode` are allowed: do not flag them, and do not suggest splitting them onto separate lines. For the order of the group, a line with several modules sorts by its first module; the order of the names within the line is not checked.
+
 **Exception:** some packages must be imported in a particular order (e.g. `matplotlib.use(...)` before `import matplotlib.pyplot`, or a `sys.path` change before an internal import). Keep that order, and do not flag it, but ask for a short `#` comment saying why if there isn't one.
 
 Bad:
 ```python
-
-**Why it matters:** Grouped imports show at a glance what a script needs installed and what comes from the project itself.
-
-**Industry standard:** PEP 8, which groups imports (standard library, third-party, local) with a blank line between groups; this team combines the first two under "External Modules".
-
 # External Modules
 import csv
 import time
@@ -75,6 +72,10 @@ from progress.bar import Bar
 
 (`time` was never used, so GEN-07 removes it.)
 
+**Why it matters:** Grouped imports show at a glance what a script needs installed and what comes from the project itself.
+
+**Industry standard:** PEP 8, which groups imports (standard library, third-party, local) with a blank line between groups; this team combines the first two under "External Modules". PEP 8 also prefers one module per `import` line, but this team allows several.
+
 ---
 
 ## PY-03 Global variables at the top (Warn)
@@ -84,14 +85,13 @@ Variables used across the file are declared after the imports and before any fun
 Also flag a global list or dict that functions keep adding to, when it is never cleared between runs of the work (e.g. between files in a loop): it carries data from one run into the next. Usually it should be a local variable passed between functions instead.
 
 ```python
+# Global Variables
+CSV_EXTENSION = ".csv"
+```
 
 **Why it matters:** Globals at the top show every shared setting in one place. A global list that keeps growing between runs is a classic way for results from one file to leak into the next.
 
 **Industry standard:** PEP 8 (module-level constants go below the imports).
-
-# Global Variables
-CSV_EXTENSION = ".csv"
-```
 
 ---
 

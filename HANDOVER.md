@@ -121,6 +121,7 @@ The reasons behind the choices most likely to be questioned.
 - **`var` is fine for streams, groupings, long async results, `out var` and config sections,** and is otherwise a Warn.
 - **`///` comments replace `[Description]` attributes,** including `[property: Description]` in records, **except where `[Description]` feeds the API docs** (v1.3): `Microsoft.AspNetCore.OpenApi` on .NET 9 reads `[Description]`, not XML comments, so removing it broke a client's OpenAPI check. XML comments feed it from .NET 10. Comments only on public methods; private ones just need `//` where the logic is not obvious.
 - **"Components", not "Modules",** in C# and frontend import labels. Python keeps "Modules", which is the Python term.
+- **Several Python imports on one line are fine (v1.3.2).** PY-02 does not ask for one module per line, although PEP 8 prefers it; the group and its order still apply.
 - **Python naming:** camelCase or snake_case are both fine, as long as a file uses one.
 - **Unit test and docs checks are optional per run,** because some repos have no tests yet by design, and the checks would fill the report with Blocks.
 - **PDF via Edge.** The first version needed reportlab, which developer machines did not have. Edge comes with Windows; Chrome and wkhtmltopdf are fallbacks, and the HTML is always kept.
